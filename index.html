@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="de" data-lang="de" data-mode="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Little Mumalino — Ruhiges Bilderbuch-Zuhause für Kleinkinder</title>
+    <meta
+      name="description"
+      content="Little Mumalino ist ein ruhiges Bilderbuch-Zuhause im weichen Aquarell-Stil für kleine Kinder — 100 % offline, werbefrei und mit liebevollem Einschlaf-Modus."
+    />
+    <link rel="icon" type="image/png" href="./assets/favicon.png" />
+    <link rel="apple-touch-icon" href="./assets/app-icon.png" />
+    <style>
+      :root {
+        --paper: #faf3e6;
+        --paper-card: #fffdf8;
+        --ink: #462f24;
+        --muted: #7a6052;
+        --berry: #8a3a52;
+        --berry-dark: #6f2b40;
+        --sage: #67805c;
+        --sage-soft: #eef3e8;
+        --line: rgba(94, 63, 45, 0.12);
+        --shadow-soft: 0 14px 36px rgba(70, 47, 36, 0.08);
+        --shadow-card: 0 18px 44px rgba(70, 47, 36, 0.10);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      html[data-lang="de"] [data-i18n="en"],
+      html[data-lang="en"] [data-i18n="de"] {
+        display: none;
+      }
+
+      /* =========================================================
+         1. FULL-BLEED WARM PANORAMA HERO
+         ========================================================= */
+      .panorama-hero {
+        position: relative;
+        width: 100vw;
+        height: min(86vh, 740px);
+        min-height: 460px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .pano-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        /* Optical center of the pumpkin staircase is at 48.5% horizontally;
+           slight translateX + scale aligns the steps dead-center with the logo & headline! */
+        object-position: 48.5% 46%;
+        transform: translateX(1.45%) scale(1.035);
+        transition: opacity 0.85s ease;
+        user-select: none;
+      }
+
+      .pano-img.night {
+        opacity: 0;
+      }
+
+      html[data-mode="night"] .pano-img.night {
+        opacity: 1;
+      }
+
+      /* Seamless melt into warm storybook paper at bottom */
+      .pano-melt {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(250, 243, 230, 0.56) 0%,
+          rgba(250, 243, 230, 0.0) 24%,
+          rgba(250, 243, 230, 0.0) 75%,
+          #faf3e6 100%
+        );
+        pointer-events: none;
+        transition: background 0.65s ease;
+      }
+
+      html[data-mode="night"] .pano-melt {
+        background: linear-gradient(
+          180deg,
+          rgba(26, 25, 46, 0.54) 0%,
+          rgba(26, 25, 46, 0.0) 26%,
+          rgba(26, 25, 46, 0.0) 75%,
+          #faf3e6 100%
+        );
+      }
+
+      .pano-nav {
+        position: relative;
+        z-index: 10;
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 18px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .nav-pills {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .nav-pill {
+        border: 1px solid rgba(94, 63, 45, 0.13);
+        background: rgba(255, 252, 245, 0.88);
+        backdrop-filter: blur(10px);
+        color: var(--ink);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(70, 47, 36, 0.08);
+        transition: transform 0.18s ease, background 0.2s ease;
+      }
+
+      .nav-pill:hover {
+        transform: translateY(-1px);
+        background: #fffdf8;
+      }
+
+      .nav-pill.nav-link-hide-sm {
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .nav-pill.nav-link-hide-sm:hover {
+        color: var(--berry);
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        background: rgba(255, 252, 245, 0.88);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(94, 63, 45, 0.13);
+        border-radius: 999px;
+        padding: 3px;
+        box-shadow: 0 4px 14px rgba(70, 47, 36, 0.08);
+      }
+
+      .lang-btn {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .lang-btn.active {
+        background: var(--berry);
+        color: #fffdf8;
+      }
+
+      /* Floating subtle day/night prompt at bottom-right of panorama */
+      .pano-sky-hint {
+        position: relative;
+        z-index: 10;
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto 38px;
+        padding: 0 26px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .sky-fab {
+        border: 1px solid rgba(94, 63, 45, 0.14);
+        background: rgba(255, 252, 245, 0.90);
+        backdrop-filter: blur(10px);
+        color: var(--ink);
+        padding: 9px 16px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 22px rgba(58, 37, 24, 0.14);
+        transition: transform 0.2s ease, background 0.25s ease;
+      }
+
+      .sky-fab:hover {
+        transform: translateY(-2px);
+        background: #fffdf8;
+      }
+
+      /* =========================================================
+         2. WARM WELCOME BAND (clean on paper, zero box overlapping pumpkin)
+         ========================================================= */
+      .intro-wrap {
+        max-width: 820px;
+        margin: 8px auto 68px;
+        padding: 0 24px;
+        position: relative;
+        z-index: 10;
+      }
+
+      .intro-band {
+        text-align: center;
+      }
+
+      .brand-lockup {
+        display: flex;
+        justify-content: center;
+        margin: 0 auto 18px;
+      }
+
+      .brand-lockup-logo {
+        height: clamp(96px, 9.5vw, 128px);
+        width: auto;
+        display: block;
+      }
+
+      .intro-band h1 {
+        font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+        font-size: clamp(23px, 2.7vw, 31px);
+        font-weight: 500;
+        line-height: 1.28;
+        letter-spacing: -0.01em;
+        margin: 0 0 12px;
+        color: var(--ink);
+      }
+
+      .intro-band p {
+        font-size: 16.5px;
+        color: var(--muted);
+        margin: 0 auto 26px;
+        max-width: 560px;
+      }
+
+      .hero-cta-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .cta-berry {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: var(--berry);
+        color: #fffdf8;
+        padding: 13px 24px;
+        border-radius: 999px;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 10px 26px rgba(138, 58, 82, 0.22);
+        transition: background 0.2s ease, transform 0.18s ease;
+      }
+
+      .cta-berry:hover {
+        background: var(--berry-dark);
+        transform: translateY(-1px);
+      }
+
+      .ghost-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--paper-card);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        padding: 12px 20px;
+        border-radius: 999px;
+        font-size: 14.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+
+      .ghost-btn:hover {
+        border-color: rgba(138, 58, 82, 0.35);
+        background: #ffffff;
+      }
+
+      .trust-pills {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .pill {
+        background: rgba(255, 253, 248, 0.9);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .pill-sage {
+        background: var(--sage-soft);
+        border-color: rgba(103, 128, 92, 0.22);
+        color: var(--sage);
+      }
+
+      /* =========================================================
+         3. SECTION HEADERS & CONTAINER
+         ========================================================= */
+      .container {
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      .section {
+        padding: 20px 0 72px;
+      }
+
+      .section-header {
+        text-align: center;
+        max-width: 680px;
+        margin: 0 auto 38px;
+      }
+
+      .kicker {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--berry);
+        margin-bottom: 8px;
+      }
+
+      .section-header h2 {
+        font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+        font-size: clamp(26px, 3.4vw, 38px);
+        font-weight: 500;
+        line-height: 1.2;
+        margin: 0 0 12px;
+        color: var(--ink);
+      }
+
+      .section-header p {
+        margin: 0;
+        font-size: 16px;
+        color: var(--muted);
+      }
+
+      /* =========================================================
+         4. BIG PANORAMA GALLERY FOR THE 7 INTERACTIVE ROOMS
+         ========================================================= */
+      .big-gallery {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 26px;
+      }
+
+      .room-pano-card {
+        background: var(--paper-card);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .room-pano-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 22px 50px rgba(70, 47, 36, 0.13);
+      }
+
+      .room-pano-card.wide {
+        grid-column: span 2;
+      }
+
+      .room-pano-media {
+        width: 100%;
+        aspect-ratio: 3 / 2;
+        overflow: hidden;
+        background: #efe3cf;
+      }
+
+      .room-pano-card.wide .room-pano-media {
+        aspect-ratio: 21 / 10;
+      }
+
+      .room-pano-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s ease;
+      }
+
+      .room-pano-card:hover .room-pano-media img {
+        transform: scale(1.025);
+      }
+
+      .room-pano-body {
+        padding: 22px 26px 24px;
+      }
+
+      .room-pano-card.wide .room-pano-body {
+        padding: 24px 30px 26px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .room-pano-body h3 {
+        font-family: Georgia, "Iowan Old Style", serif;
+        font-size: 21px;
+        font-weight: 600;
+        color: var(--berry);
+        margin: 0 0 8px;
+      }
+
+      .room-pano-card.wide .room-pano-body h3 {
+        margin: 0;
+        flex: 0 0 auto;
+      }
+
+      .room-pano-body p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+
+      .room-pano-card.wide .room-pano-body p {
+        flex: 1 1 420px;
+      }
+
+      /* =========================================================
+         5. FOR PARENTS — 3 FEATURE CARDS (Timer, Padlock, Craft)
+         ========================================================= */
+      .parents-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin-bottom: 34px;
+      }
+
+      .feature-card {
+        background: var(--paper-card);
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        padding: 28px 26px;
+        box-shadow: var(--shadow-soft);
+      }
+
+      .feature-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: var(--sage-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 16px;
+      }
+
+      .feature-card h3 {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--berry);
+        margin: 0 0 10px;
+      }
+
+      .feature-card p {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.62;
+        color: var(--muted);
+      }
+
+      /* =========================================================
+         6. SUPPORT BANNER & FOOTER
+         ========================================================= */
+      .support-banner {
+        background: var(--sage-soft);
+        border: 1px solid rgba(103, 128, 92, 0.22);
+        border-radius: 28px;
+        padding: 32px 34px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 22px;
+      }
+
+      .support-banner h2 {
+        font-family: Georgia, "Iowan Old Style", serif;
+        font-size: 24px;
+        font-weight: 500;
+        margin: 0 0 6px;
+        color: var(--ink);
+      }
+
+      .support-banner p {
+        margin: 0;
+        font-size: 15px;
+        color: var(--muted);
+        max-width: 540px;
+      }
+
+      .support-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      footer {
+        padding: 26px 0 44px;
+        border-top: 1px solid var(--line);
+        text-align: center;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .footer-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .footer-brand img {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        box-shadow: 0 6px 16px rgba(70, 47, 36, 0.14);
+      }
+
+      .footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+
+      .footer-links a {
+        color: var(--berry);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .footer-links a:hover {
+        text-decoration: underline;
+      }
+
+      /* =========================================================
+         RESPONSIVE
+         ========================================================= */
+      @media (max-width: 920px) {
+        .parents-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 820px) {
+        .panorama-hero {
+          height: 58vh;
+          min-height: 340px;
+        }
+        .pano-img {
+          object-position: 48.5% 46%;
+          transform: none;
+        }
+        .intro-wrap {
+          margin: 6px auto 52px;
+          padding: 0 18px;
+        }
+        .brand-lockup-logo {
+          height: 78px;
+        }
+        .nav-pill.nav-link-hide-sm {
+          display: none;
+        }
+        .big-gallery {
+          grid-template-columns: 1fr;
+        }
+        .room-pano-card.wide {
+          grid-column: span 1;
+        }
+        .room-pano-card.wide .room-pano-media {
+          aspect-ratio: 3 / 2;
+        }
+        .room-pano-card.wide .room-pano-body {
+          display: block;
+          padding: 20px 22px 22px;
+        }
+        .room-pano-card.wide .room-pano-body h3 {
+          margin-bottom: 8px;
+        }
+        .support-banner {
+          padding: 24px 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- FULL-BLEED WARM PANORAMA HERO -->
+    <section class="panorama-hero">
+      <img
+        src="./assets/house-day.jpg"
+        alt="Little Mumalino Kürbishaus bei Tag"
+        class="pano-img"
+      />
+      <img
+        src="./assets/house-night.jpg"
+        alt="Little Mumalino Kürbishaus bei Nacht"
+        class="pano-img night"
+      />
+      <div class="pano-melt"></div>
+
+      <header class="pano-nav">
+        <button type="button" class="nav-pill" id="dayNightToggle" aria-pressed="false">
+          <span id="dayNightIcon" aria-hidden="true">&#9790;&#xFE0E;</span>
+          <span data-i18n="de" id="dayNightLabelDe">Nacht</span>
+          <span data-i18n="en" id="dayNightLabelEn">Night</span>
+        </button>
+
+        <div class="nav-pills">
+          <a href="./privacy.html" class="nav-pill">
+            <span data-i18n="de">Datenschutz</span>
+            <span data-i18n="en">Privacy</span>
+          </a>
+          <div class="lang-switch" role="group" aria-label="Sprache / Language">
+            <button type="button" class="lang-btn active" data-set-lang="de">DE</button>
+            <button type="button" class="lang-btn" data-set-lang="en">EN</button>
+          </div>
+        </div>
+      </header>
+    </section>
+
+    <main>
+      <!-- WARM STORYBOOK BOOKPLATE CARD -->
+      <div class="intro-wrap">
+        <section class="intro-band">
+          <div class="brand-lockup">
+            <img
+              src="./assets/logo.png"
+              alt="Little Mumalino"
+              class="brand-lockup-logo"
+            />
+          </div>
+          <h1>
+          <span data-i18n="de">Ein ruhiges Bilderbuch-Kürbishaus für die Allerkleinsten</span>
+          <span data-i18n="en">A calm watercolor pumpkin house for curious little ones</span>
+        </h1>
+        <p>
+          <span data-i18n="de">
+            Liebevolle Alltagsrituale zum Entdecken im eigenen Tempo — ohne Punkte,
+            ohne Zeitdruck und bewusst ruhig gestaltet.
+          </span>
+          <span data-i18n="en">
+            Gentle everyday routines to explore at their own pace — no scores, no rush,
+            and calmly designed without loud or flashing effects.
+          </span>
+        </p>
+
+        <div class="hero-cta-row">
+          <span class="cta-berry">
+            <span aria-hidden="true"></span>
+            <span data-i18n="de">Bald im App Store (iPhone &amp; iPad)</span>
+            <span data-i18n="en">Coming Soon on the App Store (iPhone &amp; iPad)</span>
+          </span>
+        </div>
+
+        <div class="trust-pills">
+          <span class="pill pill-sage">
+            <span data-i18n="de">100 % Offline</span>
+            <span data-i18n="en">100% Offline</span>
+          </span>
+          <span class="pill">
+            <span data-i18n="de">Keine Werbung</span>
+            <span data-i18n="en">Zero Ads</span>
+          </span>
+          <span class="pill">
+            <span data-i18n="de">Keine Datenerhebung</span>
+            <span data-i18n="en">No Data Collected</span>
+          </span>
+          <span class="pill">
+            <span data-i18n="de">Keine In-App-Käufe</span>
+            <span data-i18n="en">No In-App Purchases</span>
+          </span>
+        </div>
+      </section>
+      </div>
+
+      <!-- 7 INTERACTIVE ROOMS — BIG PANORAMA GALLERY + RICH DESCRIPTIONS -->
+      <section class="section" id="zimmer">
+        <div class="container">
+          <div class="section-header">
+            <div class="kicker">
+              <span data-i18n="de">IM KÜRBISHAUS</span>
+              <span data-i18n="en">INSIDE THE PUMPKIN HOUSE</span>
+            </div>
+            <h2>
+              <span data-i18n="de">Sieben interaktive Zimmer zum Entdecken</span>
+              <span data-i18n="en">Seven interactive rooms to explore</span>
+            </h2>
+            <p>
+              <span data-i18n="de">
+                Jeder Raum greift ein kleines Ritual aus dem Kleinkind-Alltag auf — komplett
+                sprachfrei zum Antippen und Ausprobieren, mit weichen Aquarell-Animationen und
+                ruhigen, echten Klängen.
+              </span>
+              <span data-i18n="en">
+                Every room mirrors a gentle daily toddler routine — completely wordless to tap
+                and explore at their own pace, with soft watercolor animations and calm acoustic
+                sounds.
+              </span>
+            </p>
+          </div>
+
+          <div class="big-gallery">
+            <article class="room-pano-card wide">
+              <div class="room-pano-media">
+                <img
+                  src="./assets/room-bed.jpg"
+                  alt="Schlafzimmer bei Nacht mit schlafendem Mumo und Plüsch-Frosch Fro"
+                  loading="lazy"
+                />
+              </div>
+              <div class="room-pano-body">
+                <h3>
+                  <span data-i18n="de">Schlafzimmer &amp; Gute-Nacht-Ritual</span>
+                  <span data-i18n="en">Bedroom &amp; Bedtime Routine</span>
+                </h3>
+                <p>
+                  <span data-i18n="de">
+                    Mumo gähnt müde, der kleine Plüsch-Frosch Fro streckt sich am Bettpfosten, und
+                    wenn der Holzschalter das Licht ausmacht, besucht nachts eine kleine Eule das
+                    runde Sternenfenster.
+                  </span>
+                  <span data-i18n="en">
+                    Mumo yawns sleepily, plush frog Fro stretches beside the bedpost, and when the
+                    wooden light switch clicks off, a baby owl glides to the starry round window.
+                  </span>
+                </p>
+              </div>
+            </article>
+
+            <article class="room-pano-card">
+              <div class="room-pano-media">
+                <img
+                  src="./assets/room-bath.jpg"
+                  alt="Badewanne mit Mumo und Schaumkrone"
+                  loading="lazy"
+                />
+              </div>
+              <div class="room-pano-body">
+                <h3>
+                  <span data-i18n="de">Badewanne</span>
+                  <span data-i18n="en">Bathtub</span>
+                </h3>
+                <p>
+                  <span data-i18n="de">
+                    Mumo taucht im Schaumbad ab, zaubert eine Schaumkrone hervor und lässt zarte
+                    Seifenblasen zum Antippen aufsteigen.
+                  </span>
+                  <span data-i18n="en">
+                    Mumo dives under the bubbles for a playful foam crown while soft soap bubbles
+                    float up to pop.
+                  </span>
+                </p>
+              </div>
+            </article>
+
+            <article class="room-pano-card">
+              <div class="room-pano-media">
+                <img
+                  src="./assets/room-highchair.jpg"
+                  alt="Hochstuhl mit Mumo und Schüssel voller Erdbeeren"
+                  loading="lazy"
+                />
+              </div>
+              <div class="room-pano-body">
+                <h3>
+                  <span data-i18n="de">Hochstuhl &amp; Erdbeeren</span>
+                  <span data-i18n="en">Highchair &amp; Strawberries</span>
+                </h3>
+                <p>
+                  <span data-i18n="de">
+                    Frische Erdbeeren füttern, kleine Bodenkleckse wegwischen und Mumo danach mit
+                    der weichen Serviette wieder sauber tupfen.
+                  </span>
+                  <span data-i18n="en">
+                    Feed juicy strawberries, wipe little floor smudges away, and dab Mumo’s rosy
+                    cheeks clean with a soft napkin.
+                  </span>
+                </p>
+              </div>
+            </article>
+
+            <article class="room-pano-card">
+              <div class="room-pano-media">
+                <img
+                  src="./assets/room-sink.jpg"
+                  alt="Waschbecken mit Mumo und Zahnbürste"
+                  loading="lazy"
+                />
+              </div>
+              <div class="room-pano-body">
+                <h3>
+                  <span data-i18n="de">Waschbecken</span>
+                  <span data-i18n="en">Toothbrushing Sink</span>
+                </h3>
+                <p>
+                  <span data-i18n="de">
+                    Zähneputzen mit sanftem Schaum, plätscherndem Wasserhahn und einem blitzsauberen
+                    Lächeln danach.
+                  </span>
+                  <span data-i18n="en">
+                    Gentle toothbrushing with growing foam, a tappable faucet rinse, and a sparkling
+                    clean smile.
+                  </span>
+                </p>
+              </div>
+            </article>
+
+            <article class="room-pano-card">
+              <div class="room-pano-media">
+                <img
+                  src="./assets/room-potty.jpg"
+                  alt="Töpfchen mit Mumo und Klopapierrolle"
+                  loading="lazy"
+                />
+              </div>
+              <div class="room-pano-body">
+                <h3>
+                  <span data-i18n="de">Töpfchen</span>
+                  <span data-i18n="en">Potty</span>
+                </h3>
+                <p>
+                  <span data-i18n="de">
+                    Ein entspanntes, fröhliches Töpfchen-Ritual mit wippender Klopapierrolle und
+                    einem glücklichen Lachen.
+                  </span>
+                  <span data-i18n="en">
+                    A warm, encouraging potty routine complete with a gently swaying toilet paper
+                    roll and a relieved laugh.
+                  </span>
+                </p>
+              </div>
+            </article>
+
+            <article class="room-pano-card">
+              <div class="room-pano-media">
+                <img
+                  src="./assets/room-playroom.jpg"
+                  alt="Spielzimmer mit Mumo, Trommel und Xylophon"
+                  loading="lazy"
+                />
+              </div>
+              <div class="room-pano-body">
+                <h3>
+                  <span data-i18n="de">Spielzimmer</span>
+                  <span data-i18n="en">Playroom</span>
+                </h3>
+                <p>
+                  <span data-i18n="de">
+                    Weiche Trommel, fünf warme Xylophon-Stäbe und eine ruhige Spielmelodie zum
+                    Mitwippen.
+                  </span>
+                  <span data-i18n="en">
+                    Soft drum beats, five warm wooden xylophone bars, and a cozy melody to sway
+                    along to.
+                  </span>
+                </p>
+              </div>
+            </article>
+
+            <article class="room-pano-card">
+              <div class="room-pano-media">
+                <img
+                  src="./assets/room-wardrobe.jpg"
+                  alt="Garderobe mit Mumo, Fro im Erdbeer-Hut, Sonnenbrille und Schuhen"
+                  loading="lazy"
+                />
+              </div>
+              <div class="room-pano-body">
+                <h3>
+                  <span data-i18n="de">Garderobe</span>
+                  <span data-i18n="en">Wardrobe</span>
+                </h3>
+                <p>
+                  <span data-i18n="de">
+                    Kapuze aufsetzen, Sonnenbrille und Klettschuhe per Tipp oder Ziehen anziehen —
+                    und Fro trägt seinen Erdbeer-Hut direkt daneben.
+                  </span>
+                  <span data-i18n="en">
+                    Pull up the cozy hood and dress Mumo with sunglasses and sneakers by tapping or
+                    dragging — with Fro cheering alongside in his strawberry hat.
+                  </span>
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOR PARENTS: TIMER, PADLOCK, LOVINGLY CRAFTED -->
+      <section class="section" id="eltern">
+        <div class="container">
+          <div class="section-header">
+            <div class="kicker">
+              <span data-i18n="de">FÜR ELTERN GEDACHT</span>
+              <span data-i18n="en">THOUGHTFULLY BUILT FOR PARENTS</span>
+            </div>
+            <h2>
+              <span data-i18n="de">Ruhige Bildschirmzeit — entspannt bis zur Schlafenszeit</span>
+              <span data-i18n="en">Calm screen time — gentle all the way to bedtime</span>
+            </h2>
+          </div>
+
+          <div class="parents-grid">
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">🌙</div>
+              <h3>
+                <span data-i18n="de">Schlafenszeit-Timer &amp; Einschlaf-Modus</span>
+                <span data-i18n="en">Bedtime Timer &amp; Sleep Mode</span>
+              </h3>
+              <p>
+                <span data-i18n="de">
+                  Stelle 5 bis 20 Minuten ein: Nach Ablauf gähnt Mumo müde, das Licht im Zimmer
+                  dimmt sanft herunter und ein ruhiges Atemgeräusch spielt leise weiter — alle
+                  Kinder-Tipps sind dabei gesperrt.
+                </span>
+                <span data-i18n="en">
+                  Set 5 to 20 minutes: when time is up, Mumo yawns sleepily, the room light dims
+                  automatically, and soft rhythmic breathing plays quietly with all toddler taps
+                  locked.
+                </span>
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">🔒</div>
+              <h3>
+                <span data-i18n="de">Eltern-Schloss &amp; 100 % Offline</span>
+                <span data-i18n="en">Parent Padlock &amp; 100% Offline</span>
+              </h3>
+              <p>
+                <span data-i18n="de">
+                  Einstellungen liegen hinter einem dezenten 2-Sekunden-Schloss. Keine Werbung,
+                  keine Links nach draußen, kein Tracking und keinerlei Datenerhebung.
+                </span>
+                <span data-i18n="en">
+                  Settings stay tucked behind a discreet 2-second hold padlock. Zero ads, zero
+                  external links, zero analytics, and zero data collection.
+                </span>
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">🎨</div>
+              <h3>
+                <span data-i18n="de">Liebevoll gestaltet für iPhone &amp; iPad</span>
+                <span data-i18n="en">Lovingly Crafted for iPhone &amp; iPad</span>
+              </h3>
+              <p>
+                <span data-i18n="de">
+                  Randlose Aquarell-Szenen im Querformat, extra große kleinkindfreundliche
+                  Tippflächen und abgeblendeter iOS-Home-Balken gegen versehentliches Verlassen.
+                </span>
+                <span data-i18n="en">
+                  Edge-to-edge landscape watercolor scenes, generous toddler-friendly tap targets,
+                  and a dimmed iOS home indicator to prevent accidental exits.
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <!-- SUPPORT & CONTACT -->
+          <div class="support-banner" id="support">
+            <div>
+              <h2>
+                <span data-i18n="de">Support &amp; Kontakt</span>
+                <span data-i18n="en">Support &amp; Contact</span>
+              </h2>
+              <p>
+                <span data-i18n="de">
+                  Du hast Fragen, Feedback oder brauchst Hilfe zu <strong>Little Mumalino</strong>?
+                  Schreib uns jederzeit direkt per E-Mail — wir freuen uns über jede Nachricht.
+                </span>
+                <span data-i18n="en">
+                  Questions, feedback, or need help with <strong>Little Mumalino</strong>? Reach out
+                  anytime by email — we’d love to hear from you.
+                </span>
+              </p>
+            </div>
+            <div class="support-actions">
+              <a href="mailto:support@littlemumalino.com" class="cta-berry">
+                support@littlemumalino.com
+              </a>
+              <a href="./privacy.html" class="ghost-btn">
+                <span data-i18n="de">Datenschutzerklärung</span>
+                <span data-i18n="en">Privacy Policy</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-brand">
+          <img src="./assets/app-icon.png" alt="Little Mumalino" />
+        </div>
+        <div class="footer-links">
+          <a href="./index.html">Little Mumalino</a>
+          <a href="./privacy.html">
+            <span data-i18n="de">Datenschutz &amp; Support</span>
+            <span data-i18n="en">Privacy &amp; Support</span>
+          </a>
+          <a href="mailto:support@littlemumalino.com">support@littlemumalino.com</a>
+        </div>
+        <div>
+          <span data-i18n="de">© Little Mumalino · 100 % Offline · Keine Cookies &amp; kein Tracking</span>
+          <span data-i18n="en">© Little Mumalino · 100% Offline · No Cookies &amp; No Tracking</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var buttons = document.querySelectorAll('[data-set-lang]');
+        var toggleBtn = document.getElementById('dayNightToggle');
+        var icon = document.getElementById('dayNightIcon');
+        var labelDe = document.getElementById('dayNightLabelDe');
+        var labelEn = document.getElementById('dayNightLabelEn');
+        var isNight = false;
+
+        function setLang(lang) {
+          var normalized = lang === 'en' ? 'en' : 'de';
+          root.setAttribute('data-lang', normalized);
+          root.setAttribute('lang', normalized);
+          buttons.forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-set-lang') === normalized);
+          });
+        }
+
+        // Auto-detect German vs international browser language (zero cookies/storage)
+        var browserLang = (navigator.language || 'de').toLowerCase();
+        setLang(browserLang.startsWith('de') ? 'de' : 'en');
+
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setLang(btn.getAttribute('data-set-lang'));
+          });
+        });
+
+        toggleBtn.addEventListener('click', function () {
+          isNight = !isNight;
+          root.setAttribute('data-mode', isNight ? 'night' : 'day');
+          toggleBtn.setAttribute('aria-pressed', String(isNight));
+          icon.textContent = isNight ? '\u2600\uFE0E' : '\u263E\uFE0E';
+          labelDe.textContent = isNight ? 'Tag' : 'Nacht';
+          labelEn.textContent = isNight ? 'Day' : 'Night';
+        });
+      })();
+    </script>
+  </body>
+</html>
